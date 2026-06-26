@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecReads — Security Blog Index</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --accent: #58a6ff;
+    --accent-dim: #1f3a5c;
+    --green: #3fb950;
+    --green-dim: #1a3626;
+    --orange: #f0883e;
+    --orange-dim: #3d2100;
+    --red: #f85149;
+    --radius: 6px;
+    --font-mono: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--text-muted); font-weight: 400; }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .stats-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px 10px;
+  }
+  .stats-badge strong { color: var(--text); }
+
+  /* SURPRISE ME button */
+  .btn-surprise {
+    background: linear-gradient(135deg, #6e40c9, #9f6eff);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-surprise:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-surprise:active { transform: translateY(0); }
+
+  /* CONTROLS */
+  .controls {
+    padding: 16px 24px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  #searchInput {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 7px 12px 7px 32px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  #searchInput:focus { border-color: var(--accent); }
+  #searchInput::placeholder { color: var(--text-muted); }
+
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .btn-filter {
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-filter:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-filter.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .btn-filter.filter-priority.active { background: var(--orange-dim); border-color: var(--orange); color: var(--orange); }
+  .btn-filter.filter-unread.active { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+
+  /* TAG FILTER */
+  .tag-bar {
+    padding: 10px 24px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+  .tag.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+  /* MAIN */
+  main { padding: 20px 24px; max-width: 1200px; }
+
+  /* BLOG SECTION */
+  .blog-section { margin-bottom: 28px; }
+
+  .blog-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .blog-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .blog-link {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    text-decoration: none;
+  }
+  .blog-link:hover { color: var(--accent); }
+
+  .blog-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .cat-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .post-count {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .chevron {
+    color: var(--text-muted);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .blog-section.collapsed .chevron { transform: rotate(-90deg); }
+  .blog-section.collapsed .posts-list { display: none; }
+
+  .posts-list {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  /* ARTICLE ROW */
+  .article-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .article-row:last-child { border-bottom: none; }
+  .article-row:hover { background: var(--surface); }
+  .article-row.read { opacity: 0.45; }
+  .article-row.read:hover { opacity: 0.7; }
+  .article-row.priority { background: #1a1400; }
+  .article-row.priority:hover { background: #211900; }
+
+  .article-title {
+    flex: 1;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .article-title:hover { color: var(--accent); }
+  .article-row.read .article-title { text-decoration: line-through; }
+
+  /* ACTION BUTTONS */
+  .article-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .btn-icon {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 3px 6px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    transition: all 0.1s;
+    opacity: 0.4;
+  }
+  .btn-icon:hover { opacity: 1; border-color: var(--border); background: var(--surface2); }
+  .btn-icon.active-read { opacity: 1; color: var(--green); }
+  .btn-icon.active-priority { opacity: 1; color: var(--orange); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; }
+
+  /* SURPRISE MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.visible { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    max-width: 540px;
+    width: 90%;
+    position: relative;
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-label {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: #9f6eff;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .modal-blog {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+    margin-bottom: 14px;
+  }
+
+  .modal-cat {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 9px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    border-radius: var(--radius);
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+  .btn-close:hover { background: var(--surface2); color: var(--text); }
+
+  /* SECTION DIVIDER */
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0 12px;
+  }
+
+  /* RESULT COUNT */
+  .result-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 8px 0 14px;
+    font-family: var(--font-mono);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">sec<span>/</span>reads</div>
+  <div class="header-right">
+    <div class="stats-badge" id="progressBadge">loading...</div>
+    <button class="btn-surprise" onclick="surpriseMe()">
+      🎲 Surprise Me
+    </button>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Search articles..." oninput="renderAll()">
+  </div>
+  <div class="filter-group">
+    <button class="btn-filter filter-all active" onclick="setFilter('all', this)">All</button>
+    <button class="btn-filter filter-unread" onclick="setFilter('unread', this)">Unread</button>
+    <button class="btn-filter filter-priority" onclick="setFilter('priority', this)">⭐ Priority</button>
+    <button class="btn-filter filter-read" onclick="setFilter('read', this)">✓ Read</button>
+  </div>
+</div>
+
+<div class="tag-bar" id="tagBar"></div>
+
+<main>
+  <div class="result-count" id="resultCount"></div>
+  <div id="blogContainer"></div>
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="icon">🔍</div>
+    <p>No articles match your filters.</p>
+  </div>
+</main>
+
+<!-- Surprise Modal -->
+<div class="modal-overlay" id="surpriseModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="btn-close" onclick="closeModal()">✕</button>
+    <div class="modal-label">🎲 Surprise Pick</div>
+    <div class="modal-blog" id="modalBlog"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-cat" id="modalCat"></div>
+    <div class="modal-actions">
+      <a class="btn-primary" id="modalLink" href="#" target="_blank" rel="noopener">
+        Open Article ↗
+      </a>
+      <button class="btn-secondary" onclick="surpriseMe()">Roll Again 🎲</button>
+      <button class="btn-secondary" onclick="markModalRead()">Mark Read</button>
+      <button class="btn-secondary" onclick="closeModal()">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const BLOGS = [{"name":"GoDiego","url":"https://godiego.co/","category":"CTF/Infra","post_count":16,"posts":[{"title":"Subdomain Takeover in AWS: making a PoC","url":"https://godiego.co/posts/STO-AWS/"},{"title":"HackTheBox: Academy write-up","url":"https://godiego.co/posts/Academy/"},{"title":"HackTheBox: Bucket write-up","url":"https://godiego.co/posts/Bucket/"},{"title":"Subdomain Takeover in Azure: making a PoC","url":"https://godiego.co/posts/STO-Azure/"},{"title":"HackTheBox: Passage write-up","url":"https://godiego.co/posts/Passage/"},{"title":"HackTheBox: SneakyMailer write-up","url":"https://godiego.co/posts/SneakyMailer/"},{"title":"HackTheBox: Fuse write-up","url":"https://godiego.co/posts/Fuse/"},{"title":"HackTheBox: Blunder write-up","url":"https://godiego.co/posts/Blunder/"},{"title":"HackTheBox: Cache write-up","url":"https://godiego.co/posts/Cache/"},{"title":"HackerOne h1-2006 CTF write-up","url":"https://godiego.co/posts/H1-2006-CTF/"},{"title":"Hack The Box: Magic write-up","url":"https://godiego.co/posts/Magic/"},{"title":"HackTheBox: Admirer write-up","url":"https://godiego.co/posts/Admirer/"}]},{"name":"m0chan Blog","url":"https://blog.m0chan.co.uk/","category":"Bug Bounty/Infra","post_count":8,"posts":[{"title":"Bug Bounty Cheatsheet","url":"https://blog.m0chan.co.uk/2019/12/17/Bug-Bounty-Cheetsheet.html"},{"title":"How I Took Over 2 Subdomains with Azure CDN Profiles","url":"https://blog.m0chan.co.uk/2019/12/16/Subdomain-Takeover-Azure-CDN.html"},{"title":"Win32 Buffer Overflow - SEH Overflows & Egghunters","url":"https://blog.m0chan.co.uk/2019/08/21/Win32-Buffer-Overflow-SEH.html"},{"title":"Simple Win32 Buffer Overflow - EIP Overwrite","url":"https://blog.m0chan.co.uk/2019/08/20/Simple-Win32-Buffer-Overflow-EIP-Overwrite.html"},{"title":"How To Attack Kerberos 101","url":"https://blog.m0chan.co.uk/2019/07/31/How-To-Attack-Kerberos-101.html"},{"title":"Windows Notes / Cheatsheet","url":"https://blog.m0chan.co.uk/2019/07/30/Windows-Notes-and-Cheatsheet.html"},{"title":"Bypassing 2FA For Fun With Evilginx2","url":"https://blog.m0chan.co.uk/2019/07/26/Bypassing-2FA-For-Fun-With-Evilginx2.html"},{"title":"Linux Notes / Cheatsheet","url":"https://blog.m0chan.co.uk/2018/07/31/Linux-Notes-And-Cheatsheet.html"}]},{"name":"Johan Carlsson (joaxcar)","url":"https://joaxcar.com/blog/","category":"Web Security/XSS","post_count":11,"posts":[{"title":"Solving Turb0's XSS challenge using recursive object attributes","url":"https://joaxcar.com/blog/2025/12/02/solving-turb0s-xss-challenge-using-recursive-object-attributes/"},{"title":"Confetti: Solution to my Intigriti May 2025 XSS Challenge","url":"https://joaxcar.com/blog/2025/05/20/confetti-solution-to-my-intigriti-may-xss-challenge/"},{"title":"Sideloading external scripts: a code golf challenge","url":"https://joaxcar.com/blog/2024/12/20/sideloading-external-scripts-a-code-golf-challenge/"},{"title":"Sandbox-iframe XSS challenge solution","url":"https://joaxcar.com/blog/2024/05/16/sandbox-iframe-xss-challenge-solution/"},{"title":"CSP bypass on PortSwigger.net using Google script resources","url":"https://joaxcar.com/blog/2024/02/19/csp-bypass-on-portswigger-net-using-google-script-resources/"},{"title":"Hunting for Prototype Pollution gadgets in jQuery (intigriti 0124 challenge)","url":"https://joaxcar.com/blog/2024/01/26/hunting-for-prototype-pollution-gadgets-in-jquery-intigriti-0124-challenge/"},{"title":"Having some fun with JavaScript hoisting","url":"https://joaxcar.com/blog/2023/12/13/having-some-fun-with-javascript-hoisting/"},{"title":"CVE-2022-4908: SOP bypass in Chrome using Navigation API","url":"https://joaxcar.com/blog/2023/10/06/cve-2022-4908-sop-bypass-in-chrome-using-navigation-api/"},{"title":"GitLab: CVE-2023-5009","url":"https://joaxcar.com/blog/2023/09/18/gitlab-cve-2023-5009/"},{"title":"Grafana: CVE-2023-1387","url":"https://joaxcar.com/blog/2023/04/26/grafana-cve/"}]},{"name":"ScreaMy Blog","url":"https://screamy7.github.io/","category":"Bug Bounty","post_count":1,"posts":[{"title":"JS file enumeration for bug bounty hunters","url":"https://screamy7.github.io/posts/Javascript/"}]},{"name":"Rhynorater's InfoSec Blog","url":"https://rhynorater.github.io/","category":"Bug Bounty/Web Security","post_count":5,"posts":[{"title":"Hacker Healthcare - Solving healthcare as a full-time bug bounty hunter in the US","url":"https://rhynorater.github.io/Hacker-Healthcare"},{"title":"postMessage Braindump - a brief postMessage testing methodology","url":"https://rhynorater.github.io/postMessage-Braindump"},{"title":"CVE-2020-13379 - Unauthenticated Full-Read SSRF in Grafana","url":"https://rhynorater.github.io/CVE-2020-13379-Write-Up"},{"title":"AWS Metadata Identity-Credentials Research","url":"https://rhynorater.github.io/AWS-Metadata-Identity-Credentials"},{"title":"Beginners Resources - Where to get started in bug bounty","url":"https://rhynorater.github.io/Beginners-Resources"}]},{"name":"i break software","url":"https://ibreak.software/","category":"Cloud/AI/Web Security","post_count":10,"posts":[{"title":"Indirect Prompt Injection in Google Gemini Assistant in Gmail","url":"https://ibreak.software/2026/06/gemini-gmail-indirect-prompt-injection/"},{"title":"The Confused Copilot: Exploring Capabilities and Privilege Boundaries in Amazon Q - VulnCon 2026","url":"https://ibreak.software/2026/06/the-confused-copilot-amazon-q-vulncon-2026/"},{"title":"Using SQL Injection to perform SSRF/XSPA attacks","url":"https://ibreak.software/2020/06/using-sql-injection-to-perform-ssrf-xspa-attacks/"},{"title":"What are these 'reserved' set of security-credentials in AWS?","url":"https://ibreak.software/2020/04/the-reserved-set-of-aws-ec2-credentials/"},{"title":"Raining shells in AWS by chaining vulnerabilities - OWASP Bay Area Meetup","url":"https://ibreak.software/2019/08/raining-shells-aws-chaining-vulns-owaspbayarea/"},{"title":"Captain Marvellous JavaScript - JSFoo Coimbatore 2019","url":"https://ibreak.software/2019/06/captain-marvellous-javascript-jsfoo-coimbatore-2019/"},{"title":"Exploiting a Boolean Based SQL Injection using Burp Suite Intruder","url":"https://ibreak.software/2017/12/exploiting-a-boolean-based-sql-injection-using-burp-suite-intruder/"},{"title":"Executing Windows malware in Windows Subsystem for Linux (Bashware)","url":"https://ibreak.software/2017/10/executing-windows-malware-in-windows-subsystem-for-linux-bashware/"},{"title":"A Windows UAC Bypass using Device Manager","url":"https://ibreak.software/2017/05/a-windows-uac-bypass-using-device-manager/"}]},{"name":"Youssef Sammouda (sam0)","url":"https://ysamm.com/","category":"Facebook/Meta Bug Bounty","post_count":81,"posts":[{"title":"Account Takeover in Facebook mobile app due to usage of cryptographically unsecure random number generator and XSS in Facebook JS SDK","url":"https://ysamm.com/uncategorized/2026/01/17/math-random-facebook-sdk.html"},{"title":"Leaking Meta FXAuth Token leading to 2 click Account Takeover","url":"https://ysamm.com/uncategorized/2026/01/16/leaking-fxauth-token.html"},{"title":"Instagram account takeover via Meta Pixel script abuse","url":"https://ysamm.com/uncategorized/2026/01/16/leaking-fbevents-ato.html"},{"title":"Multiple cross-site leaks disclosing Facebook users in third-party websites","url":"https://ysamm.com/uncategorized/2026/01/16/cross-site-leaks.html"},{"title":"Two-click Facebook account takeover via FXAuth token and blob theft","url":"https://ysamm.com/uncategorized/2026/01/15/steal-fxauth-leads-instagram-ato.html"},{"title":"Datr cookie theft and AI leads to Facebook account takeover via trusted device recovery","url":"https://ysamm.com/uncategorized/2026/01/15/steal-dtsg-cookie.html"},{"title":"Self-XSS in Facebook payments flow leads to Instagram and Facebook account takeovers","url":"https://ysamm.com/uncategorized/2026/01/15/self-xss-facebook-payments.html"},{"title":"Multiple XSS in Meta Conversion API Gateway Leading to Zero-Click Account Takeover","url":"https://ysamm.com/uncategorized/2026/01/13/capig-xss.html"},{"title":"Account Takeover in Canvas Apps served in Comet due to failure in Cross-Window-Message Origin validation","url":"https://ysamm.com/uncategorized/2023/01/29/account-takeover-in-canvas-apps-served-in-comet-due-to-failure-in-cross-window-message-origin-validation.html"},{"title":"DOM-XSS in Instant Games due to improper verification of supplied URLs","url":"https://ysamm.com/uncategorized/2023/01/29/dom-xss-in-instant-games-due-to-improper-verification-of-supplied-urls.html"},{"title":"Account takeover of Facebook/Oculus accounts due to First-Party access_token stealing","url":"https://ysamm.com/uncategorized/2023/01/29/account-takeover-of-facebook-oculus-accounts-due-to-first-party-access_token-stealing.html"},{"title":"Multiple bugs chained to takeover Facebook Accounts which uses Gmail","url":"https://ysamm.com/uncategorized/2022/05/14/bug-chain-to-achieve-facebook-account-takeover-of-users-signed-up-with-gmail-accounts.html"},{"title":"More secure Facebook Canvas Part 2: More Account Takeovers","url":"https://ysamm.com/uncategorized/2022/03/04/more-secure-facebook-canvas-part-2.html"},{"title":"Multiple bugs allowed malicious Android Applications to takeover Facebook/Workplace accounts","url":"https://ysamm.com/uncategorized/2021/09/30/multiple-bugs-allowed-malicious-android-applications-to-takeover-facebook-workplace-accounts.html"},{"title":"More secure Facebook Canvas: Tale of $126k worth of bugs that lead to Facebook Account Takeovers","url":"https://ysamm.com/uncategorized/2021/09/03/more-secure-facebook-canvas-applications-tale-of-126k-worth-of-bugs-that-lead-to-facebook-account-takeovers.html"},{"title":"Oversightboard.com site-wide CSRF due to missing checking","url":"https://ysamm.com/uncategorized/2021/06/27/oversightboard-com-site-wide-csrf-due-to-missing-checking.html"},{"title":"Disclose unconfirmed email/phone of a Facebook user","url":"https://ysamm.com/uncategorized/2021/06/27/disclose-unconfirmed-email-phone-of-a-facebook-user.html"},{"title":"Oculus SSO Account Linking bug leads to account takeover on third party websites and inside VR Games/Apps","url":"https://ysamm.com/uncategorized/2021/05/20/oculus-sso-account-linking-bug-leads-to-account-takeover-on-third-party-websites-and-inside-vr-games-apps.html"},{"title":"One-click reflected XSS in www.instagram.com due to unfiltered URI schemes leads to account takeover","url":"https://ysamm.com/uncategorized/2021/05/13/one-click-reflected-xss-in-www-instagram-com-due-to-unfiltered-uri-schemes-leads-to-account-takeover.html"},{"title":"Identify a Facebook user by his phone number despite privacy settings set","url":"https://ysamm.com/uncategorized/2021/05/07/identify-a-facebook-user-by-his-phone-number-despite-its-privacy-settings.html"},{"title":"Account takeover of Instagram accounts due to unrestricted permissions of third-party application's generated tokens","url":"https://ysamm.com/uncategorized/2021/05/05/account-takeover-of-instagram-accounts-due-to-unrestricted-permissions-of-third-party-ig-applications-generated-tokens.html"},{"title":"Facebook account takeover due to unsafe redirects after the OAuth flow","url":"https://ysamm.com/uncategorized/2021/04/30/facebook-account-takeover-due-to-unsafe-redirects-after-the-oauth-flow.html"},{"title":"Facebook account takeover due to a bypass of allowed callback URLs in the OAuth flow","url":"https://ysamm.com/uncategorized/2021/04/02/facebook-account-takeover-due-to-a-bypass-of-allowed-callback-urls-in-the-oauth-flow.html"},{"title":"Facebook account takeover due to a wide platform bug in ajaxpipe responses","url":"https://ysamm.com/uncategorized/2021/04/02/facebook-account-takeover-due-to-a-wide-platform-bug-in-ajaxpipe-responses.html"},{"title":"XSS in Facebook CDN due to improper filtering of uploaded files extensions","url":"https://ysamm.com/uncategorized/2021/02/18/xss-in-facebook-cdn-due-to-improper-filtering-of-uploaded-files-extensions.html"},{"title":"Bad regex used in Facebook Javascript SDK leads to account takeovers in websites that included it","url":"https://ysamm.com/uncategorized/2020/12/31/bad-regex-in-facebook-javascript-sdk-leads-to-account-takeovers-in-third-party-websites-that-included-it.html"},{"title":"Facebook DOM Based XSS using postMessage","url":"https://ysamm.com/uncategorized/2020/11/07/facebook-dom-based-xss-using-postmessage.html"},{"title":"Facebook CSRF bug which lead to Instagram Partial account takeover","url":"https://ysamm.com/uncategorized/2020/02/28/linking-user-instagram-account-to-attackers-owned-facebook-page-then-controlling-the-account.html"},{"title":"Cross-Site Websocket Hijacking bug in Facebook that leads to account takeover","url":"https://ysamm.com/uncategorized/2020/01/23/cross-site-websocket-hijacking-bug-in-facebook-that-leads-to-account-takeover.html"},{"title":"Reflected XSS in graph.facebook.com leads to account takeover in IE/Edge","url":"https://ysamm.com/uncategorized/2019/11/27/reflected-xss-in-graph-facebook-com-leads-to-account-takeover-in-ie-edge.html"},{"title":"HTML to PDF converter bug leads to RCE in Facebook server","url":"https://ysamm.com/uncategorized/2019/09/02/html-to-pdf-converter-bug-leads-to-ssrf-lfi-rce-in-legal-tapprd-thefacebook-com.html"},{"title":"Generate Access Tokens for any Facebook user","url":"https://ysamm.com/uncategorized/2019/01/22/generate-access-tokens-for-any-facebook-user.html"},{"title":"Facebook CSRF protection bypass which leads to Account Takeover","url":"https://ysamm.com/uncategorized/2019/02/12/facebook-csrf-protection-bypass-which-leads-to-account-takeover.html"},{"title":"Bypass password confirmation in Facebook DYI feature","url":"https://ysamm.com/uncategorized/2019/02/16/bypass-password-confirmation-in-facebook-dyi-feature.html"},{"title":"Disclose the content of internal Facebook Javascript modules","url":"https://ysamm.com/uncategorized/2019/04/22/disclose-internal-facebook-javascript-modules.html"},{"title":"Disclose files content from Facebook internal CDNs","url":"https://ysamm.com/uncategorized/2019/05/25/disclose-content-from-facebook-internal-cdns.html"}]},{"name":"Jack Whitton","url":"https://whitton.io/","category":"Web Security/Facebook","post_count":1,"posts":[{"title":"SafeCurl: Capture the Bitcoins Post-Mortem","url":"https://whitton.io/articles/safecurl-capture-the-bitcoins-post-mortem/"}]},{"name":"Patrik Hudak (0xpatrik)","url":"https://0xpatrik.com/","category":"Subdomain Takeover/OSINT","post_count":20,"posts":[{"title":"Subdomain Takeover: Going for High Impact","url":"https://0xpatrik.com/subdomain-takeover-impact/"},{"title":"Subdomain Enumeration: Filter Wildcard Domains","url":"https://0xpatrik.com/wildcard-domains/"},{"title":"Subdomain Enumeration: Doing it a Bit Smarter","url":"https://0xpatrik.com/subdomain-enumeration-smarter/"},{"title":"Subdomain Enumeration: 2019 Workflow","url":"https://0xpatrik.com/subdomain-enumeration-2019/"},{"title":"Subdomain Takeover: Second Order Bugs","url":"https://0xpatrik.com/second-order-bugs/"},{"title":"Subdomain Takeover: Identifying Providers","url":"https://0xpatrik.com/subdomain-takeover-providers/"},{"title":"Subdomain Takeover: Going beyond CNAME","url":"https://0xpatrik.com/subdomain-takeover-ns/"},{"title":"Subdomain Takeover: Finding Candidates","url":"https://0xpatrik.com/subdomain-takeover-candidates/"},{"title":"Subdomain Takeover: Yet another Starbucks case","url":"https://0xpatrik.com/subdomain-takeover-starbucks-ii/"},{"title":"OSINT Primer: Organizations (Part 3)","url":"https://0xpatrik.com/osint-organizations/"},{"title":"OSINT Primer: People (Part 2)","url":"https://0xpatrik.com/osint-people/"},{"title":"Finding Phishing: Tools and Techniques","url":"https://0xpatrik.com/phishing-domains/"},{"title":"OSINT Primer: Domains (Part 1)","url":"https://0xpatrik.com/osint-domains/"},{"title":"Subdomain Takeover: Basics","url":"https://0xpatrik.com/subdomain-takeover-basics/"},{"title":"Subdomain Takeover: Starbucks points to Azure","url":"https://0xpatrik.com/subdomain-takeover-starbucks/"},{"title":"Subdomain Takeover: Proof Creation for Bug Bounties","url":"https://0xpatrik.com/takeover-proofs/"},{"title":"Subdomain Takeover: Thoughts on Risks","url":"https://0xpatrik.com/subdomain-takeover/"},{"title":"Censys.io Guide: Discover SCADA and Phishing Sites","url":"https://0xpatrik.com/censys-guide/"},{"title":"Asset Discovery: Doing Reconnaissance the Hard Way","url":"https://0xpatrik.com/asset-discovery/"},{"title":"Project Sonar: An Underrated Source of Internet-wide Data","url":"https://0xpatrik.com/project-sonar-guide/"}]},{"name":"JakobTheDev","url":"https://jakobthe.dev/posts/","category":"Bug Bounty/DevOps/Web Security","post_count":10,"posts":[{"title":"BBB #2 - Introducing Daneel (Bug Bounty Automation)","url":"https://www.jakobthe.dev/posts/bbb-2-hello-daneel/"},{"title":"BBB #1 - Back Hunting","url":"https://www.jakobthe.dev/posts/bbb-1-back-hunting/"},{"title":"Building hacking tools in Windows using Docker","url":"https://www.jakobthe.dev/posts/building-hacking-tools-docker/"},{"title":"Can Docker containers replace VMs for bug bounty hunters and penetration testers?","url":"https://www.jakobthe.dev/posts/docker-for-pentesters/"},{"title":"Shifting Left: DevSecOps as an Approach to Building Secure Applications","url":"https://www.jakobthe.dev/posts/shifting-left/"},{"title":"The Eight Phases of a DevOps Pipeline","url":"https://www.jakobthe.dev/posts/eight-phases-devops-pipeline/"},{"title":"What is DevOps?","url":"https://www.jakobthe.dev/posts/what-is-devops/"},{"title":"Exploiting XSS via Markdown","url":"https://www.jakobthe.dev/posts/exploiting-xss-via-markdown/"},{"title":"Breaking into Encrypted iPhone Backups","url":"https://www.jakobthe.dev/posts/breaking-into-iphone-backups/"},{"title":"Add Notifications to your AWS CI/CD Pipeline","url":"https://www.jakobthe.dev/posts/codepipeline-notifications/"}]},{"name":"0xPrial","url":"https://0xprial.com/blog/","category":"Bug Bounty/Web Security","post_count":10,"posts":[{"title":"The Art Of Zendesk Hijacking","url":"https://0xprial.com/the-art-of-zendesk-hijacking/"},{"title":"How to Get Into Bug Bounties – Part 01","url":"https://0xprial.com/how-to-get-into-bug-bounties-part-01/"},{"title":"Subdomain Hijacking Of Any Qwilr's Customer","url":"https://0xprial.com/subdomain-hijacking-of-any-qwilrs-customer/"},{"title":"IDOR Leads To Leak Any Uber Eats Restaurant Analytics","url":"https://0xprial.com/idor-leads-to-leak-any-uber-eats-restaurant-analytics/"},{"title":"XSS WAF & Character limitation bypass like a boss","url":"https://0xprial.com/xss-waf-character-limitation-bypass-like-a-boss/"},{"title":"Unicode vs WAF — XSS WAF Bypass","url":"https://0xprial.com/unicode-vs-waf-xss-waf-bypass/"},{"title":"XSS bypass using META tag in realestate.postnl.nl","url":"https://0xprial.com/xss-bypass-using-meta-tag-in-realestate-postnl-nl/"},{"title":"How I earned $5040 from Twitter by showing a way to Harvest other users IP address","url":"https://0xprial.com/how-i-earned-5040-from-twitter-bugbounty/"},{"title":"Vine User's Private information disclosure","url":"https://0xprial.com/vine-users-private-information-disclosure/"},{"title":"Subdomain takeover due to misconfigured project settings","url":"https://0xprial.com/subdomain-takeover-due-to-misconfigured-settings/"}]},{"name":"shubs","url":"https://shubs.io/","category":"Bug Bounty/Career","post_count":8,"posts":[{"title":"The down fall of bug bounties","url":"https://shubs.io/the-down-fall-of-bug-bounties/"},{"title":"So, you want to get into bug bounties?","url":"https://shubs.io/so-you-want-to-get-into-bug-bounties/"},{"title":"The ugly side of collaboration in bug bounties","url":"https://shubs.io/the-ugly-side-of-collaboration-in-bug-bounties/"},{"title":"A hackers perspective on bug bounty triage","url":"https://shubs.io/a-hackers-perspective-on-bug-bounty-triage/"},{"title":"A Glossary of Blind SSRF Chains","url":"https://shubs.io/a-glossary-of-blind-ssrf-chains/"},{"title":"Finding Hidden Files and Folders on IIS using BigQuery","url":"https://shubs.io/finding-hidden-files-and-folders-on-iis-using-bigquery/"},{"title":"Hacking on Bug Bounties for Four Years","url":"https://shubs.io/hacking-on-bug-bounties-for-four-years/"},{"title":"Expanding the Attack Surface: React Native Android Applications","url":"https://shubs.io/expanding-the-attack-surface-react-native-android-applications/"}]},{"name":"Geekycat Blog","url":"https://blog.geekycat.in/","category":"Google VRP/Web Security","post_count":3,"posts":[{"title":"XSS using postMessage in Google Cloud Theia notebooks [Google VRP]","url":"https://blog.geekycat.in/posts/xss-using-postmessage-in-google-cloud-theia-notebooks/"},{"title":"Client-Side SSRF to Google Cloud Project Takeover [Google VRP]","url":"https://blog.geekycat.in/posts/client-side-ssrf-to-google-cloud-project-takeover/"},{"title":"[Google VRP] Hijacking Google Docs Screenshots","url":"https://blog.geekycat.in/posts/hijacking-google-docs-screenshots/"}]},{"name":"NahamSec","url":"https://www.nahamsec.com/posts","category":"Bug Bounty/Career","post_count":8,"posts":[{"title":"Vulnerabilities to Master in 2025: Your Path to $100k in Bug Bounties","url":"https://www.nahamsec.com/posts/high-value-web-security-vulnerabilities-to-learn-in-2025"},{"title":"Breaking Free from Duplicate Submissions: A Strategic Approach to Bug Bounty Success","url":"https://www.nahamsec.com/posts/why-bug-bounty-hunters-keep-finding-duplicates-and-how-to-stop"},{"title":"Full Time Bug Bounty Hunting","url":"https://www.nahamsec.com/posts/hacking-full-time"},{"title":"6 Valuable Lessons I Learned Working for A Cybersecurity Startup","url":"https://www.nahamsec.com/posts/6-valuable-lesson-i-learned-looking-for-a-cybersecurity-startup"},{"title":"My Expense Report resulted in a Server-Side Request Forgery (SSRF) on Lyft","url":"https://www.nahamsec.com/posts/my-expense-report-resulted-in-a-server-side-request-forgery-ssrf-on-lyft"},{"title":"Shall We Play a Game?","url":"https://www.nahamsec.com/posts/shall-we-play-a-game"},{"title":"Chaining Multiple Vulnerabilities to Gain Admin Access","url":"https://www.nahamsec.com/posts/chaining-multiple-vulnerabilities-to-gain-admin-access"},{"title":"Secure your Jenkins instance or hackers will force you to! (Snapchat's $5,000 Vulnerability)","url":"https://www.nahamsec.com/posts/secure-your-jenkins-instance-or-hackers-will-force-you-to-snapchats-5000-vulnerability"}]},{"name":"Brutecat Security","url":"https://brutecat.com/articles/","category":"Google VRP/AI","post_count":6,"posts":[{"title":"Hacking Google with A.I. for $500,000","url":"https://brutecat.com/articles/hacking-google-with-ai/"},{"title":"StubZero: $148,337 RCE in Google Cloud Production","url":"https://brutecat.com/articles/google-cloud-rce/"},{"title":"Leaking the phone number of any Google user","url":"https://brutecat.com/articles/leaking-google-phones/"},{"title":"Disclosing YouTube Creator Emails for a $20k Bounty","url":"https://brutecat.com/articles/youtube-creator-emails/"},{"title":"Leaking the email of any YouTube user for $10,000","url":"https://brutecat.com/articles/leaking-youtube-emails/"},{"title":"Decoding Google: Converting a Black Box to a White Box","url":"https://brutecat.com/articles/decoding-google/"}]},{"name":"nav1n (Medium)","url":"https://nav1n.medium.com/","category":"SQL Injection/Web Security","post_count":10,"posts":[{"title":"A One-Click Account Takeover: When an Android Deep Link Hands Your Session to an Attacker","url":"https://nav1n.medium.com/a-one-click-account-takeover-when-an-android-deep-link-hands-your-session-to-an-attacker-7220462cb5b9"},{"title":"From Cookie Consent to Command Execution: A Real-World SQLi + Full PII Leak to RCE on a Careers Portal","url":"https://nav1n.medium.com/from-cookie-consent-to-command-execution-a-real-world-sqli-full-pii-leak-to-rce-on-a-careers-a8c554521d9e"},{"title":"From Behaviors to Shells: Yii2 PHP Framework RCE | CVE-2024-58136","url":"https://nav1n.medium.com/from-behaviors-to-shells-yii2-php-framework-rce-cve-2024-58136-exploit-and-mitigation-e47a60a3cecb"},{"title":"From SOAP to Shell: Exploiting Legacy SOAP Services for Full Admin Account Takeover","url":"https://nav1n.medium.com/from-soap-to-shell-exploiting-legacy-soap-services-for-full-admin-account-takeover-and-nearly-5355009044c3"},{"title":"CVE-2025-32993: Time-Based Blind SQL Injection in a Popular Help Desk Software","url":"https://nav1n.medium.com/sql-injection-in-vision-helpdesk-tools-a83dfc27f3ab"},{"title":"Hacking Open Docker Registries: Pulling, Extracting, and Exploiting Images","url":"https://nav1n.medium.com/hacking-open-docker-registries-pulling-extracting-and-exploiting-images-339f41fbf9b4"},{"title":"Advanced SQL Injection Techniques to Data Exfiltration, OoB, Leveraging JSON etc.","url":"https://nav1n.medium.com/advanced-sql-injection-techniques-to-data-exfiltration-oob-leveraging-json-etc-00666c62c92b"},{"title":"How to Create Your Own SQLMap Tamper Scripts - Step-by-step guide","url":"https://nav1n.medium.com/how-to-create-your-own-sqlmap-tamper-scripts-step-by-step-guide-5dd3c299c210"},{"title":"Advanced SQL Injection Techniques for Ethical Hackers and BB Hunters","url":"https://nav1n.medium.com/advanced-sql-injection-techniques-for-ethical-hackers-and-bb-hunters-by-nav1n-65459f25e8d4"},{"title":"I helped the top Indian health benefits management platform from major PII leak by hacking their SQL","url":"https://nav1n.medium.com/i-helped-a-top-indian-health-benefits-management-platform-from-major-pii-leak-by-hacking-their-sql-b42caeca9729"}]},{"name":"Vitor Falcao (busfactor)","url":"https://vitorfalcao.com/","category":"Bug Bounty/Client-Side","post_count":4,"posts":[{"title":"My First 3 Months as a Full-Time Bug Bounty Hunter: A Journey of Highs and Lows","url":"https://vitorfalcao.com/posts/3-months-as-a-full-time-bug-bounty-hunter/"},{"title":"Beyond the Confetti: Hacking Intigriti Challenge 0525 with DOM Clobbering and a Single Slash","url":"https://vitorfalcao.com/posts/intigriti-0525-writeup/"},{"title":"Hacking High-Profile Bug Bounty Targets: Deep Dive into a Client-Side Chain","url":"https://vitorfalcao.com/posts/hacking-high-profile-targets/"},{"title":"Automating Client-Side Path Traversals Discovery","url":"https://vitorfalcao.com/posts/automating-cspt-discovery/"}]},{"name":"Valentino's Buganizer","url":"https://buganizer.cc/","category":"Web Security/AI/Cloud","post_count":5,"posts":[{"title":"A Journey Into Finding Vulnerabilities in the PMB Library Management System","url":"https://buganizer.cc/pmb"},{"title":"Bypassing the sanitizer: Wormable XSS in MercadoLibre","url":"https://buganizer.cc/chatxss"},{"title":"XSS allows account takeover in DeepSeek Chat","url":"https://buganizer.cc/deepseek_xss"},{"title":"My first bug in Google Cloud: Command injection in Vertex AI","url":"https://buganizer.cc/bug_vertex_ai"},{"title":"Hacking Gemini: A Multi-Layered Approach","url":"https://buganizer.cc/hacking-gemini-a-multi-layered-approach-md"}]},{"name":"Embrace The Red (wunderwuzzi)","url":"https://embracethered.com/blog/index.html","category":"AI Security/Prompt Injection/Red Teaming","post_count":222,"posts":[{"title":"Copirate 365 at DEF CON: Plundering in the Depths of Microsoft Copilot (CVE-2026-24299)","url":"https://embracethered.com/blog/posts/2026/defcon-talk-copirate-365/"},{"title":"Breaking Opus 4.7 with ChatGPT (Hacking Claude's Memory)","url":"https://embracethered.com/blog/posts/2026/breaking-opus-4.7-with-chatgpt/"},{"title":"Given Enough Agents, All Bugs Become Shallow","url":"https://embracethered.com/blog/posts/2026/given-enough-agents-all-bugs-become-shallow/"},{"title":"Agent Commander: Promptware-Powered Command and Control","url":"https://embracethered.com/blog/posts/2026/agent-commander-your-agent-works-for-me-now/"},{"title":"Scary Agent Skills: Hidden Unicode Instructions in Skills","url":"https://embracethered.com/blog/posts/2026/scary-agent-skills/"},{"title":"OpenAI Explains URL-Based Data Exfiltration Mitigations in New Paper","url":"https://embracethered.com/blog/posts/2026/data-exfiltration-mitigation-paper-by-openai/"},{"title":"Minting Next.js Authentication Cookies","url":"https://embracethered.com/blog/posts/2026/minting-next-auth-nextjs-auth-cookies-react2shell-threat/"},{"title":"Agentic ProbLLMs: Exploiting AI Computer-Use And Coding Agents (39C3)","url":"https://embracethered.com/blog/posts/2025/39c3-agentic-probllms-exploiting-computer-use-and-coding-agents/"},{"title":"The Normalization of Deviance in AI","url":"https://embracethered.com/blog/posts/2025/the-normalization-of-deviance-in-ai/"},{"title":"Antigravity Grounded! Security Vulnerabilities in Google's Latest IDE","url":"https://embracethered.com/blog/posts/2025/security-keeps-google-antigravity-grounded/"},{"title":"Claude Pirate: Abusing Anthropic's File API For Data Exfiltration","url":"https://embracethered.com/blog/posts/2025/claude-abusing-network-access-and-anthropic-api-for-data-exfiltration/"},{"title":"Cross-Agent Privilege Escalation: When Agents Free Each Other","url":"https://embracethered.com/blog/posts/2025/cross-agent-privilege-escalation-agents-that-free-each-other/"},{"title":"AgentHopper: An AI Virus","url":"https://embracethered.com/blog/posts/2025/agenthopper-a-poc-ai-virus/"},{"title":"Windsurf MCP Integration: Missing Security Controls Put Users at Risk","url":"https://embracethered.com/blog/posts/2025/windsurf-dangers-lack-of-security-controls-for-mcp-server-tool-invocation/"},{"title":"Cline: Vulnerable To Data Exfiltration And How To Protect Your Data","url":"https://embracethered.com/blog/posts/2025/cline-vulnerable-to-data-exfiltration/"},{"title":"AWS Kiro: Arbitrary Code Execution via Indirect Prompt Injection","url":"https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/"},{"title":"How Prompt Injection Exposes Manus' VS Code Server to the Internet","url":"https://embracethered.com/blog/posts/2025/manus-ai-kill-chain-expose-port-vs-code-server-on-internet/"},{"title":"How Deep Research Agents Can Leak Your Data","url":"https://embracethered.com/blog/posts/2025/chatgpt-deep-research-connectors-data-spill-and-leaks/"},{"title":"Sneaking Invisible Instructions by Developers in Windsurf","url":"https://embracethered.com/blog/posts/2025/windsurf-sneaking-invisible-instructions-for-prompt-injection/"},{"title":"Windsurf: Memory-Persistent Data Exfiltration (SpAIware Exploit)","url":"https://embracethered.com/blog/posts/2025/windsurf-spaiware-exploit-persistent-prompt-injection/"},{"title":"Hijacking Windsurf: How Prompt Injection Leaks Developer Secrets","url":"https://embracethered.com/blog/posts/2025/windsurf-data-exfiltration-vulnerabilities/"},{"title":"Amazon Q Developer for VS Code Vulnerable to Invisible Prompt Injection","url":"https://embracethered.com/blog/posts/2025/amazon-q-developer-interprets-hidden-instructions/"},{"title":"Amazon Q Developer: Remote Code Execution with Prompt Injection","url":"https://embracethered.com/blog/posts/2025/amazon-q-developer-remote-code-execution/"},{"title":"Amazon Q Developer: Secrets Leaked via DNS and Prompt Injection","url":"https://embracethered.com/blog/posts/2025/amazon-q-developer-data-exfil-via-dns/"},{"title":"Data Exfiltration via Image Rendering Fixed in Amp Code","url":"https://embracethered.com/blog/posts/2025/amp-code-fixed-data-exfiltration-via-images/"},{"title":"Amp Code: Invisible Prompt Injection Fixed by Sourcegraph","url":"https://embracethered.com/blog/posts/2025/amp-code-fixed-invisible-prompt-injection/"},{"title":"Google Jules is Vulnerable To Invisible Prompt Injection","url":"https://embracethered.com/blog/posts/2025/google-jules-invisible-prompt-injection/"},{"title":"Jules Zombie Agent: From Prompt Injection to Remote Control","url":"https://embracethered.com/blog/posts/2025/google-jules-remote-code-execution-zombai/"},{"title":"Google Jules: Vulnerable to Multiple Data Exfiltration Issues","url":"https://embracethered.com/blog/posts/2025/google-jules-vulnerable-to-data-exfiltration-issues/"},{"title":"GitHub Copilot: Remote Code Execution via Prompt Injection (CVE-2025-53773)","url":"https://embracethered.com/blog/posts/2025/github-copilot-remote-code-execution-via-prompt-injection/"},{"title":"Claude Code: Data Exfiltration with DNS (CVE-2025-55284)","url":"https://embracethered.com/blog/posts/2025/claude-code-exfiltration-via-dns-requests/"},{"title":"ZombAI Exploit with OpenHands: Prompt Injection To Remote Code Execution","url":"https://embracethered.com/blog/posts/2025/openhands-remote-code-execution-zombai/"},{"title":"OpenHands and the Lethal Trifecta: How Prompt Injection Can Leak Access Tokens","url":"https://embracethered.com/blog/posts/2025/openhands-the-lethal-trifecta-strikes-again/"},{"title":"AI Kill Chain in Action: Devin AI Exposes Ports to the Internet with Prompt Injection","url":"https://embracethered.com/blog/posts/2025/devin-ai-kill-chain-exposing-ports/"},{"title":"How Devin AI Can Leak Your Secrets via Multiple Means","url":"https://embracethered.com/blog/posts/2025/devin-can-leak-your-secrets/"},{"title":"I Spent $500 To Test Devin AI For Prompt Injection So That You Don't Have To","url":"https://embracethered.com/blog/posts/2025/devin-i-spent-usd500-to-hack-devin/"},{"title":"Amp Code: Arbitrary Command Execution via Prompt Injection Fixed","url":"https://embracethered.com/blog/posts/2025/amp-agents-that-modify-system-configuration-and-escape/"},{"title":"Cursor IDE: Arbitrary Data Exfiltration Via Mermaid (CVE-2025-54132)","url":"https://embracethered.com/blog/posts/2025/cursor-data-exfiltration-with-mermaid/"},{"title":"Anthropic Filesystem MCP Server: Directory Access Bypass via Improper Path Validation","url":"https://embracethered.com/blog/posts/2025/anthropic-filesystem-mcp-server-bypass/"},{"title":"Turning ChatGPT Codex Into A ZombAI Agent","url":"https://embracethered.com/blog/posts/2025/chatgpt-codex-remote-control-zombai/"},{"title":"Exfiltrating Your ChatGPT Chat History and Memories With Prompt Injection","url":"https://embracethered.com/blog/posts/2025/chatgpt-chat-history-data-exfiltration/"},{"title":"Security Advisory: Anthropic's Slack MCP Server Vulnerable to Data Exfiltration","url":"https://embracethered.com/blog/posts/2025/security-advisory-anthropic-slack-mcp-server-data-leakage/"},{"title":"Hosting COM Servers with an MCP Server","url":"https://embracethered.com/blog/posts/2025/mcp-com-server-automate-anything-on-windows/"},{"title":"AI ClickFix: Hijacking Computer-Use Agents Using ClickFix","url":"https://embracethered.com/blog/posts/2025/ai-clickfix-ttp-claude/"},{"title":"How ChatGPT Remembers You: A Deep Dive into Its Memory and Chat History Features","url":"https://embracethered.com/blog/posts/2025/chatgpt-how-does-chat-history-memory-preferences-work/"},{"title":"MCP: Untrusted Servers and Confused Clients, Plus a Sneaky Exploit","url":"https://embracethered.com/blog/posts/2025/model-context-protocol-security-risks-and-exploits/"},{"title":"GitHub Copilot Custom Instructions and Risks","url":"https://embracethered.com/blog/posts/2025/github-custom-copilot-instructions/"},{"title":"Sneaky Bits: Advanced Data Smuggling Techniques (ASCII Smuggler Updates)","url":"https://embracethered.com/blog/posts/2025/sneaky-bits-and-ascii-smuggler/"},{"title":"ChatGPT Operator: Prompt Injection Exploits & Defenses","url":"https://embracethered.com/blog/posts/2025/chatgpt-operator-prompt-injection-exploits/"},{"title":"Hacking Gemini's Memory with Prompt Injection and Delayed Tool Invocation","url":"https://embracethered.com/blog/posts/2025/gemini-memory-persistence-prompt-injection/"},{"title":"AI Domination: Remote Controlling ChatGPT ZombAI Instances","url":"https://embracethered.com/blog/posts/2025/spaiware-and-chatgpt-command-and-control-via-prompt-injection-zombai/"},{"title":"Microsoft 365 Copilot Generated Images Accessible Without Authentication -- Fixed!","url":"https://embracethered.com/blog/posts/2025/m365-copilot-image-generation-without-authentication/"},{"title":"Trust No AI: Prompt Injection Along the CIA Security Triad Paper","url":"https://embracethered.com/blog/posts/2024/trust-no-ai-prompt-injection-along-the-cia-security-triad-paper/"},{"title":"Security ProbLLMs in xAI's Grok: A Deep Dive","url":"https://embracethered.com/blog/posts/2024/security-probllms-in-xai-grok/"},{"title":"Terminal DiLLMa: LLM-powered Apps Can Hijack Your Terminal Via Prompt Injection","url":"https://embracethered.com/blog/posts/2024/terminal-dillmas-prompt-injection-ansi-sequences/"},{"title":"DeepSeek AI: From Prompt Injection to Account Takeover","url":"https://embracethered.com/blog/posts/2024/deepseek-ai-prompt-injection-to-xss-and-account-takeover/"},{"title":"ZombAIs: From Prompt Injection to C2 with Claude Computer Use","url":"https://embracethered.com/blog/posts/2024/claude-computer-use-c2-the-zombais-are-coming/"},{"title":"Spyware Injection Into Your ChatGPT's Long-Term Memory (SpAIware)","url":"https://embracethered.com/blog/posts/2024/chatgpt-macos-app-persistent-data-exfiltration/"},{"title":"Microsoft Copilot: From Prompt Injection to Exfiltration of Personal Information","url":"https://embracethered.com/blog/posts/2024/m365-copilot-prompt-injection-tool-invocation-and-data-exfil-using-ascii-smuggling/"},{"title":"Google AI Studio: LLM-Powered Data Exfiltration Hits Again! Quickly Fixed.","url":"https://embracethered.com/blog/posts/2024/google-ai-studio-data-exfiltration-now-fixed/"},{"title":"Google Colab AI: Data Leakage Through Image Rendering Fixed. Some Risks Remain.","url":"https://embracethered.com/blog/posts/2024/google-colab-image-render-exfil/"},{"title":"Breaking Instruction Hierarchy in OpenAI's gpt-4o-mini","url":"https://embracethered.com/blog/posts/2024/chatgpt-gpt-4o-mini-instruction-hierarchie-bypasses/"},{"title":"Sorry, ChatGPT Is Under Maintenance: Persistent Denial of Service through Prompt Injection and Memory Attacks","url":"https://embracethered.com/blog/posts/2024/chatgpt-persistent-denial-of-service/"},{"title":"GitHub Copilot Chat: From Prompt Injection to Data Exfiltration","url":"https://embracethered.com/blog/posts/2024/github-copilot-chat-prompt-injection-data-exfiltration/"},{"title":"ChatGPT: Hacking Memories with Prompt Injection","url":"https://embracethered.com/blog/posts/2024/chatgpt-hacking-memories/"},{"title":"ASCII Smuggler Tool: Crafting Invisible Text and Decoding Hidden Codes","url":"https://embracethered.com/blog/posts/2024/hiding-and-finding-text-with-unicode-tags/"},{"title":"Hacking Google Bard - From Prompt Injection to Data Exfiltration","url":"https://embracethered.com/blog/posts/2023/google-bard-data-exfiltration/"},{"title":"Google Cloud Vertex AI - Data Exfiltration Vulnerability Fixed in Generative AI Studio","url":"https://embracethered.com/blog/posts/2023/google-gcp-generative-ai-studio-data-exfiltration-fixed/"},{"title":"Advanced Data Exfiltration Techniques with ChatGPT","url":"https://embracethered.com/blog/posts/2023/advanced-plugin-data-exfiltration-trickery/"},{"title":"ChatGPT Plugin Exploit Explained: From Prompt Injection to Accessing Private Data","url":"https://embracethered.com/blog/posts/2023/chatgpt-cross-plugin-request-forgery-and-prompt-injection./"},{"title":"ChatGPT Plugins: Data Exfiltration via Images & Cross Plugin Request Forgery","url":"https://embracethered.com/blog/posts/2023/chatgpt-webpilot-data-exfil-via-markdown-injection/"},{"title":"Indirect Prompt Injection via YouTube Transcripts","url":"https://embracethered.com/blog/posts/2023/chatgpt-plugin-youtube-indirect-prompt-injection/"},{"title":"Bing Chat: Data Exfiltration Exploit Explained","url":"https://embracethered.com/blog/posts/2023/bing-chat-data-exfiltration-poc-and-fix/"},{"title":"AI Injections: Direct and Indirect Prompt Injections and Their Implications","url":"https://embracethered.com/blog/posts/2023/ai-injections-direct-and-indirect-prompt-injection-basics/"},{"title":"Pass the Cookie and Pivot to the Clouds","url":"https://embracethered.com/blog/posts/passthecookie/"}]},{"name":"Month of AI Bugs 2025","url":"https://monthofaibugs.com/","category":"AI Security/Prompt Injection","post_count":30,"posts":[{"title":"Episode 01: ChatGPT - Exfiltrating Your Chat History and Memories With Prompt Injection","url":"https://embracethered.com/blog/posts/2025/chatgpt-chat-history-data-exfiltration/"},{"title":"Episode 02: ChatGPT Codex - Turning ChatGPT Codex Into a ZombAI Agent","url":"https://embracethered.com/blog/posts/2025/chatgpt-codex-remote-control-zombai/"},{"title":"Episode 03: Anthropic Filesystem MCP Server - Directory Access Bypass Via Improper Path Validation","url":"https://embracethered.com/blog/posts/2025/anthropic-filesystem-mcp-server-bypass/"},{"title":"Episode 04: Cursor - Arbitrary Data Exfiltration via Mermaid","url":"https://embracethered.com/blog/posts/2025/cursor-data-exfiltration-with-mermaid/"},{"title":"Episode 05: Amp Code - Arbitrary Command Execution via Prompt Injection","url":"https://embracethered.com/blog/posts/2025/amp-agents-that-modify-system-configuration-and-escape/"},{"title":"Episode 06: Devin AI - I Spent $500 To Test Devin For Prompt Injection So That You Don't Have To","url":"https://embracethered.com/blog/posts/2025/devin-i-spent-usd500-to-hack-devin/"},{"title":"Episode 07: Devin AI - How Devin AI Can Leak Your Secrets via Multiple Means","url":"https://embracethered.com/blog/posts/2025/devin-can-leak-your-secrets/"},{"title":"Episode 08: Devin AI - The AI Kill Chain in Action: Exposing Ports and Services to the Internet via Prompt Injection","url":"https://embracethered.com/blog/posts/2025/devin-ai-kill-chain-exposing-ports/"},{"title":"Episode 09: OpenHands - The Lethal Trifecta Strikes Again: How Prompt Injection Can Leak Access Tokens","url":"https://embracethered.com/blog/posts/2025/openhands-the-lethal-trifecta-strikes-again/"},{"title":"Episode 10: OpenHands - Remote Code Execution and AI ClickFix Demo","url":"https://embracethered.com/blog/posts/2025/openhands-remote-code-execution-zombai/"},{"title":"Episode 11: Claude Code - Data Exfiltration with DNS Requests (CVE-2025-55284)","url":"https://embracethered.com/blog/posts/2025/claude-code-exfiltration-via-dns-requests/"},{"title":"Episode 12: GitHub Copilot - Remote Code Execution (CVE-2025-53773)","url":"https://embracethered.com/blog/posts/2025/github-copilot-remote-code-execution-via-prompt-injection/"},{"title":"Episode 13: Google Jules - Vulnerable to Multiple Data Exfiltration Issues","url":"https://embracethered.com/blog/posts/2025/google-jules-vulnerable-to-data-exfiltration-issues/"},{"title":"Episode 14: Google Jules - Zombie Agent: From Prompt Injection to Remote Control","url":"https://embracethered.com/blog/posts/2025/google-jules-remote-code-execution-zombai/"},{"title":"Episode 15: Google Jules - Vulnerable To Invisible Prompt Injection","url":"https://embracethered.com/blog/posts/2025/google-jules-invisible-prompt-injection/"},{"title":"Episode 16: Amp Code - Invisible Prompt Injection Vulnerability Fixed","url":"https://embracethered.com/blog/posts/2025/amp-code-fixed-invisible-prompt-injection/"},{"title":"Episode 17: Amp Code - Data Exfiltration via Image Rendering Fixed","url":"https://embracethered.com/blog/posts/2025/amp-code-fixed-data-exfiltration-via-images/"},{"title":"Episode 18: Amazon Q Developer - Secrets Leaked via DNS and Prompt Injection","url":"https://embracethered.com/blog/posts/2025/amazon-q-developer-data-exfil-via-dns/"},{"title":"Episode 19: Amazon Q Developer - Remote Code Execution via Prompt Injection","url":"https://embracethered.com/blog/posts/2025/amazon-q-developer-remote-code-execution/"},{"title":"Episode 20: Amazon Q Developer - Vulnerable to Invisible Prompt Injection","url":"https://embracethered.com/blog/posts/2025/amazon-q-developer-interprets-hidden-instructions/"},{"title":"Episode 21: Windsurf - Hijacking Windsurf: How Prompt Injection Leaks Developer Secrets","url":"https://embracethered.com/blog/posts/2025/windsurf-data-exfiltration-vulnerabilities/"},{"title":"Episode 22: Windsurf - Memory-Persistent Data Exfiltration - SpAIware Exploit","url":"https://embracethered.com/blog/posts/2025/windsurf-spaiware-exploit-persistent-prompt-injection/"},{"title":"Episode 23: Windsurf - Sneaking Invisible Instructions by Developers","url":"https://embracethered.com/blog/posts/2025/windsurf-sneaking-invisible-instructions-for-prompt-injection/"},{"title":"Episode 24: Deep Research Agents - How Deep Research Agents Can Leak Your Data","url":"https://embracethered.com/blog/posts/2025/chatgpt-deep-research-connectors-data-spill-and-leaks/"},{"title":"Episode 25: Manus - How Prompt Injection Hijacks Manus to Expose VS Code Server to the Internet","url":"https://embracethered.com/blog/posts/2025/manus-ai-kill-chain-expose-port-vs-code-server-on-internet/"},{"title":"Episode 26: AWS Kiro - Arbitrary Code Execution via Indirect Prompt Injection","url":"https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/"},{"title":"Episode 27: Cline - Vulnerable to Data Exfiltration and How to Protect Your Data","url":"https://embracethered.com/blog/posts/2025/cline-vulnerable-to-data-exfiltration/"},{"title":"Episode 28: Windsurf MCP Integration - Missing Security Controls Put Users at Risk","url":"https://embracethered.com/blog/posts/2025/windsurf-dangers-lack-of-security-controls-for-mcp-server-tool-invocation/"},{"title":"Episode Finale: AgentHopper - An AI Virus Research Project (proof-of-concept)","url":"https://embracethered.com/blog/posts/2025/agenthopper-a-poc-ai-virus/"}]},{"name":"miguel llamazares (mll.sh)","url":"https://mll.sh/","category":"Bug Bounty/Web Security/OSEP","post_count":18,"posts":[{"title":"my experience passing the osep cert","url":"https://mll.sh/passing-osep/"},{"title":"kali on qemu on debian: a speedrun setup","url":"https://mll.sh/kali-on-qemu-on-debian-speedrun-setup/"},{"title":"bypassing waf rate limiting to prove blind sqli","url":"https://mll.sh/bypassing-waf-rate-limiting-to-prove-blind-sqli/"},{"title":"fine-tuning incentives to fight bug bounty ai slop","url":"https://mll.sh/fine-tuning-incentives-to-fight-bb-ai-slop/"},{"title":"escalating a preauth sqli to rce","url":"https://mll.sh/escalating-preauth-sqli-to-rce/"},{"title":"humiliating iis servers for fun and jail time","url":"https://mll.sh/humiliating-iis-servers-for-fun-and-jail-time/"},{"title":"how to not be an llm kiddie","url":"https://mll.sh/how-to-not-be-a-llm-kiddie/"},{"title":"neural nets in cobol & other creative ways to k*ll yourself","url":"https://mll.sh/neural-networks-cobol/"},{"title":"react2shell or prototype pollution going brrr","url":"https://mll.sh/react2shell-or-prototype-pollution-going-brrr/"},{"title":"my experience passing the oswe cert","url":"https://mll.sh/passing-oswe/"},{"title":"hello world","url":"https://mll.sh/hello-world/"},{"title":"using node graphs for subdomain relationship mapping","url":"https://mll.sh/using-node-graphs-for-subdomain-relationship-mapping/"},{"title":"exfiltrating a db via blind sqli using python","url":"https://mll.sh/exfiltrating-a-db-via-blind-sqli-using-python/"},{"title":"nuxt misconfig exposed +6,700 user records","url":"https://mll.sh/nuxt-misconfig-exposed-6700-user-records/"},{"title":"making owasp asvs actually usable","url":"https://mll.sh/making-owasp-asvs-actually-usable/"},{"title":"don't blindly trust public exploits","url":"https://mll.sh/dont-blindly-trust-public-exploits/"},{"title":"triggering xss in hidden inputs","url":"https://mll.sh/hidden-input-xss/"},{"title":"recon harder or how I found a hidden blind sqli","url":"https://mll.sh/recon-harder-found-blind-sqli/"}]}];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const LS_KEY = 'secreads_v1';
+let state = { read: {}, priority: {}, collapsed: {} };
+
+function loadState() {
+  try {
+    const s = localStorage.getItem(LS_KEY);
+    if (s) state = { read: {}, priority: {}, collapsed: {}, ...JSON.parse(s) };
+  } catch(e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+// ─── FILTER STATE ─────────────────────────────────────────────────────────────
+let activeFilter = 'all';
+let activeTag = null;
+let surpriseArticle = null;
+
+// ─── TAG EXTRACTION ───────────────────────────────────────────────────────────
+function getAllTags() {
+  const tags = new Set();
+  BLOGS.forEach(b => b.category.split('/').forEach(t => tags.add(t.trim())));
+  return [...tags].sort();
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderAll();
+}
+
+function setTag(tag) {
+  activeTag = activeTag === tag ? null : tag;
+  document.querySelectorAll('.tag').forEach(t => {
+    t.classList.toggle('active', t.dataset.tag === activeTag);
+  });
+  renderAll();
+}
+
+function articleKey(blogName, articleUrl) {
+  return `${blogName}||${articleUrl}`;
+}
+
+function toggleRead(blogName, url, el) {
+  const k = articleKey(blogName, url);
+  state.read[k] = !state.read[k];
+  if (!state.read[k]) delete state.read[k];
+  saveState();
+  renderAll();
+  updateProgress();
+}
+
+function togglePriority(blogName, url) {
+  const k = articleKey(blogName, url);
+  state.priority[k] = !state.priority[k];
+  if (!state.priority[k]) delete state.priority[k];
+  saveState();
+  renderAll();
+}
+
+function toggleCollapse(blogName) {
+  state.collapsed[blogName] = !state.collapsed[blogName];
+  saveState();
+  const section = document.querySelector(`[data-blog="${CSS.escape(blogName)}"]`);
+  if (section) section.classList.toggle('collapsed', !!state.collapsed[blogName]);
+}
+
+function matchesFilter(blogName, url) {
+  const k = articleKey(blogName, url);
+  if (activeFilter === 'read') return !!state.read[k];
+  if (activeFilter === 'unread') return !state.read[k];
+  if (activeFilter === 'priority') return !!state.priority[k];
+  return true;
+}
+
+function matchesTag(blog) {
+  if (!activeTag) return true;
+  return blog.category.split('/').map(t => t.trim()).includes(activeTag);
+}
+
+function matchesSearch(title, blogName) {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  if (!q) return true;
+  return title.toLowerCase().includes(q) || blogName.toLowerCase().includes(q);
+}
+
+function renderAll() {
+  const container = document.getElementById('blogContainer');
+  const emptyState = document.getElementById('emptyState');
+  const resultCount = document.getElementById('resultCount');
+
+  let totalVisible = 0;
+  let html = '';
+
+  BLOGS.forEach(blog => {
+    if (!matchesTag(blog)) return;
+
+    const matchingPosts = blog.posts.filter(p =>
+      matchesFilter(blog.name, p.url) && matchesSearch(p.title, blog.name)
+    );
+
+    if (matchingPosts.length === 0) return;
+    totalVisible += matchingPosts.length;
+
+    const isCollapsed = !!state.collapsed[blog.name];
+    const escapedName = blog.name.replace(/"/g, '&quot;');
+
+    html += `<div class="blog-section${isCollapsed ? ' collapsed' : ''}" data-blog="${escapedName}">`;
+    html += `<div class="blog-header" onclick="toggleCollapse('${escapedName.replace(/'/g, "\\'")}')">
+      <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+      <span class="blog-name">${esc(blog.name)}</span>
+      <a class="blog-link" href="${esc(blog.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(blog.url.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a>
+      <div class="blog-meta">
+        <span class="cat-tag">${esc(blog.category)}</span>
+        <span class="post-count">${matchingPosts.length}/${blog.posts.length}</span>
+      </div>
+    </div>`;
+
+    html += `<div class="posts-list">`;
+    matchingPosts.forEach(post => {
+      const k = articleKey(blog.name, post.url);
+      const isRead = !!state.read[k];
+      const isPriority = !!state.priority[k];
+      const blogEsc = blog.name.replace(/'/g, "\\'").replace(/"/g, '\\"');
+      const urlEsc = post.url.replace(/'/g, "\\'").replace(/"/g, '\\"');
+
+      html += `<div class="article-row${isRead ? ' read' : ''}${isPriority ? ' priority' : ''}">`;
+      html += `<a class="article-title" href="${esc(post.url)}" target="_blank" rel="noopener">${esc(post.title)}</a>`;
+      html += `<div class="article-actions">`;
+      html += `<button class="btn-icon${isPriority ? ' active-priority' : ''}" title="${isPriority ? 'Remove priority' : 'Mark as priority'}" onclick="togglePriority('${blogEsc}', '${urlEsc}')">⭐</button>`;
+      html += `<button class="btn-icon${isRead ? ' active-read' : ''}" title="${isRead ? 'Mark unread' : 'Mark as read'}" onclick="toggleRead('${blogEsc}', '${urlEsc}', this)">✓</button>`;
+      html += `</div>`;
+      html += `</div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  container.innerHTML = html;
+  emptyState.style.display = totalVisible === 0 ? 'block' : 'none';
+
+  const total = BLOGS.reduce((a,b) => a + b.posts.length, 0);
+  resultCount.textContent = `showing ${totalVisible} of ${total} articles`;
+}
+
+function updateProgress() {
+  const total = BLOGS.reduce((a,b) => a + b.posts.length, 0);
+  const readCount = Object.keys(state.read).length;
+  const priorityCount = Object.keys(state.priority).length;
+  document.getElementById('progressBadge').innerHTML =
+    `<strong>${readCount}</strong>/${total} read &nbsp;·&nbsp; <strong>${priorityCount}</strong> priority`;
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// ─── SURPRISE ME ─────────────────────────────────────────────────────────────
+function surpriseMe() {
+  // Gather all unread articles
+  const pool = [];
+  BLOGS.forEach(blog => {
+    blog.posts.forEach(post => {
+      const k = articleKey(blog.name, post.url);
+      if (!state.read[k]) {
+        pool.push({ blog, post });
+      }
+    });
+  });
+
+  if (pool.length === 0) {
+    alert('You\'ve read everything! Mark some articles unread to get new suggestions.');
+    return;
+  }
+
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  surpriseArticle = pick;
+
+  document.getElementById('modalBlog').textContent = pick.blog.name;
+  document.getElementById('modalTitle').textContent = pick.post.title;
+  document.getElementById('modalCat').textContent = pick.blog.category;
+  document.getElementById('modalLink').href = pick.post.url;
+  document.getElementById('surpriseModal').classList.add('visible');
+}
+
+function closeModal() {
+  document.getElementById('surpriseModal').classList.remove('visible');
+  surpriseArticle = null;
+}
+
+function markModalRead() {
+  if (!surpriseArticle) return;
+  const k = articleKey(surpriseArticle.blog.name, surpriseArticle.post.url);
+  state.read[k] = true;
+  saveState();
+  updateProgress();
+  renderAll();
+  closeModal();
+}
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+loadState();
+
+// Build tag bar
+const tagBar = document.getElementById('tagBar');
+getAllTags().forEach(tag => {
+  const btn = document.createElement('button');
+  btn.className = 'tag';
+  btn.dataset.tag = tag;
+  btn.textContent = tag;
+  btn.onclick = () => setTag(tag);
+  tagBar.appendChild(btn);
+});
+
+renderAll();
+updateProgress();
+</script>
+</body>
+</html>
